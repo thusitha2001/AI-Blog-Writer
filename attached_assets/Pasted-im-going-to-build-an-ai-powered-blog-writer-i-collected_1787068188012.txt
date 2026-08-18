@@ -1,0 +1,63 @@
+im going to build an ai powered blog writer . i collected few things from a 5 years experianced blog writer . he said  that "1. every blog writer have a separate writing style , structure . he used to create 3 to 4 persona ( for example : kamal  has 7 years of experience in blog writing,  he used write blog like ..............) . 
+how my ai powered blog writing tools should be , 
+•	input from user keywords (primary, secondary), 
+•	title, 
+•	target audience,
+•	languages (english, german, spanish etc .) , 
+•	reading level (Grade 5 → Grade 8 → Grade 10 → College/Professional), 
+•	writing tone (user can select more than 1), 
+•	content type (blog post, article, review, etc.), 
+•	brand name, 
+•	target word count,
+•	persona: user can create an fictional character . how that character think , write a blog, article, etc in his/her own way/style. (this feature helps ai to generate a content like how that fictional character write  ).this an optional feature user can use or leave it , user don’t need to create a new character each time once a character is created user can use it any time or delete it .
+how it want to work,
+1st  user kitta irunthu ella inputs um vaagiranum . 
+2nd  outline  mattum generate pannanum , generate panna outline user accept panna mattum whole content generate pannanum  accept pannalana user outline-a manual-a customize panathuku aprm whole content generate pannanum . 
+3rd  whole content generate pannathuku aprm  workspace page open aaganum  .
+4th  workspace la 
+1.	 text editor irukum (This is the largest section of the page.
+It is a typical rich-text editor, with controls for:
+•	Paragraph/headings 
+•	Bold 
+•	Italic 
+•	Underline 
+•	Strikethrough 
+•	Text formatting 
+•	Alignment 
+•	Bullet lists 
+•	Numbered lists 
+•	Links 
+•	Tables 
+•	Images 
+•	Media 
+•	Other insert options 
+So the user can write and manually edit the AI-generated blog here.
+) user specific paragraph-a select panni atha promt kuduthu regenerate kuda pannikalm .
+2.	Left panel — Blog Outline
+The left side contains:
+Blog Outline
+This area is intended to show the structure of the article. The user can use this to navigate between sections of the blog.
+
+
+3.	Content Score
+This is an overall quality/optimization score.
+It could evaluate things such as:
+•	SEO 
+•	Keyword usage 
+•	Content structure 
+•	Content length 
+•	Readability 
+•	Headings 
+•	Links 
+•	Search intent 
+
+Word Count
+This tells the user how much content has been written.
+
+Readability
+Once content exists, this could display something like:
+Readability: Grade 8.
+
+
+5th   finally user can download or copy the final content. 
+
