@@ -54,6 +54,7 @@ type Brief = {
   secondaryKeywords: string;
   title: string;
   audience: string;
+  website: string;
   language: string;
   readingLevel: string;
   tones: string[];
@@ -68,6 +69,7 @@ const defaultBrief: Brief = {
   secondaryKeywords: '',
   title: '',
   audience: '',
+  website: '',
   language: 'English',
   readingLevel: 'Clear and accessible',
   tones: ['Thoughtful'],
@@ -400,6 +402,12 @@ function Home() {
                     <div className="sm:col-span-2">
                       <Field label="Who is this for?" hint="Required" required error={errors.audience}>
                         <Textarea data-testid="input-audience" value={brief.audience} onChange={(event) => updateBrief('audience', event.target.value)} placeholder="Describe the reader as a person, not a demographic. What are they trying to do, feel, or understand?" className="min-h-[94px] resize-y border-[#d8c9b2] bg-[#fffdf8] leading-6" />
+                      </Field>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Field label="Reference website" hint="Optional">
+                        <Input data-testid="input-website" type="url" value={brief.website} onChange={(event) => updateBrief('website', event.target.value)} placeholder="https://yourwebsite.com" className="h-11 border-[#d8c9b2] bg-[#fffdf8]" />
+                        <p className="text-xs text-muted-foreground">Add a website to help ground the brand, audience, and point of view.</p>
                       </Field>
                     </div>
                   </div>
