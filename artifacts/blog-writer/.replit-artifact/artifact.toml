@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Blog Writer"
+description = "An AI-assisted blog writing workspace that captures article briefs and reusable writing personas for consistent content creation."
+version = "1.0.0"
+id = "artifacts/blog-writer"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21009
+
+[services.development]
+run = "pnpm --filter @workspace/blog-writer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/blog-writer", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/blog-writer/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21009"
+BASE_PATH = "/"

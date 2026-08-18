@@ -1,6 +1,6 @@
-# [Project name]
+# Morrow Writing Studio
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Morrow is an AI-assisted writing studio that helps people shape a blog brief, choose a consistent writing voice, and turn ideas into polished content.
 
 ## Run & Operate
 
@@ -22,23 +22,29 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/blog-writer` — the user-facing writing studio
+- `artifacts/api-server` — shared API service
+- `lib/api-spec/openapi.yaml` — API contract source of truth
+- `lib/db/src/schema` — database schema
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The first writing flow is client-first so users can shape a brief and persona library without waiting on AI or account setup.
+- Briefs and personas currently persist locally in the browser; server persistence can be introduced when accounts and collaboration are added.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- The first slice captures article inputs including keywords, audience, language, reading level, tone, content type, brand, and target length.
+- Users can create, select, edit, and delete reusable fictional writing personas.
+- The next product stages are outline approval and a full writing workspace.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Build the product in focused slices, starting with the article brief and reusable persona library.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Run `pnpm --filter @workspace/blog-writer run typecheck` for the frontend package.
 
 ## Pointers
 
