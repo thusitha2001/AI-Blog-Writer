@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useGenerateBlogOutline } from '@workspace/api-client-react';
 import {
   Select,
   SelectContent,
@@ -259,8 +260,24 @@ function Home() {
   const [editingPersona, setEditingPersona] = useState<Persona | null>(null);
   const [deletingPersona, setDeletingPersona] = useState<Persona | null>(null);
   const [showNextStep, setShowNextStep] = useState(false);
+  const [outline, setOutline] = useState<string | null>(null);
+  const [outlineModel, setOutlineModel] = useState('');
+  const [generationError, setGenerationError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const outlineMutation = useGenerateBlogOutline({
+    mutation: {
+      onSuccess: (result) => {
+        setOutline(result.outline);
+        setOutlineModel(result.model);
+        setGenerationError('');
+      },
+      onError: (error) => {
+        setGenerationError(error instanceof Error ? error.message : 'Unable to generate an outline right now.');
+      },
+    },
+  });
 
   useEffect(() => {
     window.localStorage.setItem('blog-writer-brief', JSON.stringify(brief));
@@ -303,7 +320,32 @@ function Home() {
     if (Number(brief.wordCount) < 300 || Number(brief.wordCount) > 10000) nextErrors.wordCount = 'Choose a word count between 300 and 10,000.';
     if (brief.tones.length === 0) nextErrors.tones = 'Choose at least one writing tone.';
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) setShowNextStep(true);
+    if (Object.keys(nextErrors).length === 0) {
+      setGenerationError('');
+      setOutline(null);
+      setShowNextStep(true);
+    }
+  };
+
+  const generateOutline = () => {
+    outlineMutation.mutate({
+      data: {
+        primaryKeyword: brief.primaryKeyword.trim(),
+        secondaryKeywords: brief.secondaryKeywords.trim(),
+        title: brief.title.trim(),
+        audience: brief.audience.trim(),
+        website: brief.website.trim(),
+        language: brief.language,
+        readingLevel: brief.readingLevel,
+        tones: brief.tones,
+        contentType: brief.contentType,
+        brandName: brief.brandName.trim(),
+        wordCount: brief.wordCount,
+        persona: selectedPersona
+          ? `${selectedPersona.name} — ${selectedPersona.role}. ${selectedPersona.description}`
+          : null,
+      },
+    });
   };
 
   const completion = [
@@ -507,17 +549,22 @@ function Home() {
       <PersonaDialog open={personaDialogOpen} onOpenChange={setPersonaDialogOpen} persona={editingPersona} onSave={savePersona} />
       <DeletePersonaDialog persona={deletingPersona} onOpenChange={(open) => { if (!open) setDeletingPersona(null); }} onDelete={confirmDelete} />
       <Dialog open={showNextStep} onOpenChange={setShowNextStep}>
-        <DialogContent className="border-[#d8c9b2] bg-[#fbf7ef] sm:max-w-[490px]">
+        <DialogContent className="max-h-[85vh] overflow-y-auto border-[#d8c9b2] bg-[#fbf7ef] sm:max-w-[620px]">
           <DialogHeader>
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#f2e8d5] text-[#b35c46]"><ArrowRight className="h-5 w-5" /></div>
-            <DialogTitle className="font-serif text-3xl font-normal text-[#1d3d43]">The brief is ready.</DialogTitle>
-            <DialogDescription className="pt-2 leading-6">Outline generation is the next stage of Morrow. For now, your complete brief is saved locally and ready for that handoff.</DialogDescription>
+            <DialogTitle className="font-serif text-3xl font-normal text-[#1d3d43]">{outline ? 'Your outline is ready.' : 'The brief is ready.'}</DialogTitle>
+            <DialogDescription className="pt-2 leading-6">{outline ? `Generated with ${outlineModel}. Review the structure before moving on to the full draft.` : 'Generate a reviewable outline from this brief with Meta Llama, or return to make changes.'}</DialogDescription>
           </DialogHeader>
           <div className="my-3 rounded-xl border border-[#e5d9c6] bg-[#f2e8d5]/60 p-4 text-sm text-[#557075]">
             <div className="flex items-center justify-between"><span>Working title</span><span className="max-w-[240px] truncate font-semibold text-[#1d3d43]">{brief.title}</span></div>
             <div className="mt-2 flex items-center justify-between"><span>Voice</span><span className="font-semibold text-[#1d3d43]">{selectedPersona?.name ?? 'Brief-led'}</span></div>
           </div>
-          <DialogFooter><Button type="button" onClick={() => setShowNextStep(false)} className="bg-[#1d3d43] text-[#fffaf0] hover:bg-[#284f55]" data-testid="button-close-next-step">Back to brief</Button></DialogFooter>
+          {generationError ? <p className="rounded-lg border border-[#e1b3a5] bg-[#fae8e2] px-3 py-2 text-sm leading-5 text-[#8f4335]" data-testid="error-outline-generation">{generationError}</p> : null}
+          {outline ? <div className="rounded-xl border border-[#d5d6c4] bg-[#e8eee4] p-4"><p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#668078]">Reviewable outline</p><div className="whitespace-pre-wrap text-sm leading-6 text-[#1d3d43]" data-testid="text-generated-outline">{outline}</div></div> : null}
+          <DialogFooter className="gap-2 sm:justify-between">
+            <Button type="button" variant="ghost" onClick={() => setShowNextStep(false)} data-testid="button-close-next-step">Back to brief</Button>
+            {!outline ? <Button type="button" onClick={generateOutline} disabled={outlineMutation.isPending} className="bg-[#b35c46] text-[#fffaf0] hover:bg-[#984b39]" data-testid="button-generate-outline">{outlineMutation.isPending ? 'Shaping the outline…' : 'Generate outline'}</Button> : <Button type="button" onClick={() => setShowNextStep(false)} className="bg-[#1d3d43] text-[#fffaf0] hover:bg-[#284f55]" data-testid="button-continue-from-outline">Keep this outline</Button>}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: blog
+    description: Blog writing operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /blog/outline:
+    post:
+      operationId: generateBlogOutline
+      tags: [blog]
+      summary: Generate a blog outline with Meta Llama
+      description: Generates a reviewable blog outline from an article brief using the configured Hugging Face Meta Llama model.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlogOutlineInput"
+      responses:
+        "200":
+          description: Generated blog outline
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogOutline"
+        "400":
+          description: Invalid article brief
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Hugging Face is not configured or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,67 @@ components:
           type: string
       required:
         - status
+    BlogOutlineInput:
+      type: object
+      properties:
+        primaryKeyword:
+          type: string
+          minLength: 1
+        secondaryKeywords:
+          type: string
+        title:
+          type: string
+          minLength: 1
+        audience:
+          type: string
+          minLength: 1
+        website:
+          type: string
+        language:
+          type: string
+        readingLevel:
+          type: string
+        tones:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        contentType:
+          type: string
+        brandName:
+          type: string
+        wordCount:
+          type: string
+        persona:
+          type: ["string", "null"]
+      required:
+        - primaryKeyword
+        - secondaryKeywords
+        - title
+        - audience
+        - website
+        - language
+        - readingLevel
+        - tones
+        - contentType
+        - brandName
+        - wordCount
+        - persona
+    BlogOutline:
+      type: object
+      properties:
+        outline:
+          type: string
+        model:
+          type: string
+      required:
+        - outline
+        - model
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
 
